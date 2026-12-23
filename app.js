@@ -419,6 +419,8 @@ function screenHome() {
       <div class="stat"><div class="num">${S.bestMock ? S.bestMock.score + "/" + S.bestMock.total : "—"}</div><div class="lbl">Best mock</div></div>
       <div class="stat"><div class="num">${QUESTIONS.length}</div><div class="lbl">Questions offline</div></div>
     </div>
+    <button class="btn btn-primary" data-action="nav" data-screen="years">📅 Past questions by year (2001–2026)</button>
+    <button class="btn btn-soft" data-action="nav" data-screen="repeated">🔁 Repeated Classics</button>
     <button class="btn btn-ghost" data-action="nav" data-screen="past">Real JAMB/WAEC past questions (official, online)</button>
     <button class="btn btn-soft" data-action="share-app">Share CramPadi with friends — free</button>
     ${installButtonHtml()}`;
@@ -874,6 +876,60 @@ async function askCoach(box, btn) {
     "🤖 Online AI busy right now (free AI dey rate-limit). No wahala — the Coach verdict above use your real numbers and e stand. Try Ask AI again later.";
 }
 
+
+/* ---------- Past questions by year + Repeated classics ---------- */
+let yearExam = "JAMB", yearPick = 2026, yearSubject = "Use of English";
+function seededShuffle(arr, seed) {
+  const a = arr.slice(); let x = seed || 1;
+  const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function screenYears() {
+  setActiveNav("practice");
+  const years = []; for (let y = 2026; y >= 2001; y--) years.push(y);
+  app().innerHTML = `
+    <h1>📅 Past questions by year</h1>
+    <p class="muted">Pick exam, subject and year (2001–2026). CramPadi go give you a full set
+    in that year's past-question style — the topics and question types wey examiners repeat.
+    Na practice sets modelled on past papers, no be the actual paper (JAMB/WAEC own those;
+    official links dey for Real past questions page).</p>
+    <div class="card">
+      <h3>Exam</h3>
+      <div class="chip-row">${["JAMB", "WAEC"].map((x) => `<button class="chip ${yearExam === x ? "selected" : ""}" data-action="year-exam" data-exam="${x}">${x}</button>`).join("")}</div>
+      <h3>Subject</h3>
+      <div class="chip-row">${SUBJECTS.map((x) => `<button class="chip ${yearSubject === x.name ? "selected" : ""}" data-action="year-subject" data-subject="${esc(x.name)}">${x.icon} ${esc(x.name)}</button>`).join("")}</div>
+      <h3>Year</h3>
+      <div class="chip-row">${years.map((y) => `<button class="chip ${yearPick === y ? "selected" : ""}" data-action="year-pick" data-year="${y}">${y}</button>`).join("")}</div>
+      <button class="btn btn-amber" data-action="year-start" data-count="25">▶️ Start ${yearExam} ${yearPick} set — 25 questions</button>
+      <button class="btn btn-soft" data-action="year-start" data-count="40">Full paper style — 40 questions</button>
+      <p class="small muted">Same year + subject always give the same set, like real paper. Finish am, then try another year.</p>
+    </div>
+    <button class="btn btn-primary" data-action="nav" data-screen="repeated">🔁 Repeated Classics — questions wey repeat every year</button>
+    <button class="btn btn-primary" data-action="nav" data-screen="years">📅 Past questions by year (2001–2026)</button>
+    <button class="btn btn-soft" data-action="nav" data-screen="repeated">🔁 Repeated Classics</button>
+    <button class="btn btn-ghost" data-action="nav" data-screen="past">Real past papers (official links, online)</button>`;
+}
+function screenRepeated() {
+  setActiveNav("practice");
+  const pool = QUESTIONS.filter((q) => q.topic.startsWith("Repeated classic"));
+  const bySub = {};
+  pool.forEach((q) => { bySub[q.subject] = (bySub[q.subject] || 0) + 1; });
+  app().innerHTML = `
+    <h1>🔁 Repeated Classics</h1>
+    <p class="muted">${pool.length} questions of the exact types JAMB/WAEC repeat almost every year
+    from 2001 till today — reworded with new numbers/names. Master these, you don collect free marks.</p>
+    <button class="btn btn-amber" data-action="repeated-start" data-subject="">▶️ Mixed Repeated Classics — 20 questions</button>
+    <div class="subject-list">
+      ${Object.keys(bySub).sort().map((sub) => `
+        <button class="subject-row" data-action="repeated-start" data-subject="${esc(sub)}">
+          <span class="icon">${subjectIcon(sub)}</span>
+          <span class="grow"><span class="name">${esc(sub)}</span>
+          <span class="meta">${bySub[sub]} repeated-classic questions</span></span>
+          <span class="chev">›</span></button>`).join("")}
+    </div>`;
+}
+
 /* ---------- Mistake Notebook ---------- */
 function screenMistakes() {
   setActiveNav("mistakes");
@@ -1221,7 +1277,7 @@ function render(screen) {
   currentScreen = screen;
   if (!S.profile.onboarded && screen !== "onboarding") screen = "onboarding";
   ({ onboarding: screenOnboarding, home: screenHome, practice: screenPractice,
-     mistakes: screenMistakes, mock: screenMockIntro, past: screenPast, novel: screenNovel, coach: screenCoach, progress: screenProgress,
+     mistakes: screenMistakes, mock: screenMockIntro, past: screenPast, novel: screenNovel, coach: screenCoach, years: screenYears, repeated: screenRepeated, progress: screenProgress,
      settings: screenSettings, quiz: screenQuiz }[screen] || screenHome)();
   updateChrome();
 }
@@ -1230,6 +1286,19 @@ document.addEventListener("click", (e) => {
   if (!el) return;
   const a = el.dataset.action;
   if (a === "nav") render(el.dataset.screen);
+  else if (a === "year-exam") { yearExam = el.dataset.exam; screenYears(); }
+  else if (a === "year-subject") { yearSubject = el.dataset.subject; screenYears(); }
+  else if (a === "year-pick") { yearPick = Number(el.dataset.year); screenYears(); }
+  else if (a === "year-start") {
+    let pool = QUESTIONS.filter((q) => q.subject === yearSubject && (q.exam === yearExam || q.exam === "BOTH"));
+    if (pool.length < 10) pool = QUESTIONS.filter((q) => q.subject === yearSubject);
+    const seed = yearPick * 1000 + yearSubject.length * 37 + (yearExam === "JAMB" ? 11 : 77);
+    startSession("practice", `${yearExam} ${yearPick} · ${yearSubject}`, seededShuffle(pool, seed).slice(0, Number(el.dataset.count) || 25));
+  }
+  else if (a === "repeated-start") {
+    let pool = QUESTIONS.filter((q) => q.topic.startsWith("Repeated classic") && (!el.dataset.subject || q.subject === el.dataset.subject));
+    startSession("practice", "Repeated Classics" + (el.dataset.subject ? " · " + el.dataset.subject : ""), shuffle(pool).slice(0, 20));
+  }
   else if (a === "ask-coach") { const box = document.querySelector('[data-box="coach"]'); if (box) askCoach(box, el); }
   else if (a === "share-month") { const d = coachData(); shareScore(`🏆 My CramPadi month: ${d.month.answered} questions, ${d.month.correct} correct, ${d.month.days} active days, ${S.streak.count}-day streak 🔥 Target ${S.profile.target}${S.profile.course ? " for " + S.profile.course : ""}. Join free: ` + location.origin + location.pathname); }
   else if (a === "novel-quiz") {
@@ -1398,6 +1467,7 @@ async function boot() {
     }));
     QUESTIONS = parts.flat();
     try { const nr = await fetch("data/novel-questions.json"); if (nr.ok) QUESTIONS = QUESTIONS.concat(await nr.json()); } catch (e) {}
+    try { const rr = await fetch("data/repeated-questions.json"); if (rr.ok) QUESTIONS = QUESTIONS.concat(await rr.json()); } catch (e) {}
   } catch (e) {
     app().innerHTML = `<div class="card center">
       <p style="font-size:2.2rem;margin:0">📴</p>

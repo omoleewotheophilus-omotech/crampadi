@@ -1,6 +1,6 @@
 /* CramPadi service worker — offline-first.
    Bump CACHE_VERSION whenever app files or questions change. */
-const CACHE_VERSION = "crampadi-v5";
+const CACHE_VERSION = "crampadi-v6";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   "./data/questions-10.json",
   "./data/novel-story.json",
   "./data/novel-questions.json",
+  "./data/repeated-questions.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png"
