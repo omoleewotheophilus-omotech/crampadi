@@ -277,7 +277,7 @@ function closeModal() {
 }
 function installButtonHtml() {
   if (isStandalone()) return "";
-  return `<button class="btn btn-amber" id="installBtn" data-action="install">📲 Install CramPadi — use am offline</button>`;
+  return `<button class="btn btn-amber" id="installBtn" data-action="install">📲 Install CramPadi — use it offline</button>`;
 }
 
 /* ---------- onboarding ---------- */
@@ -301,7 +301,7 @@ function screenOnboarding() {
   const days = daysToExam();
   app().innerHTML = `
     <section class="hero">
-      <p class="tagline">20 questions a day. No data? No wahala.</p>
+      <p class="tagline">20 questions a day. No data? No problem.</p>
       <h1>Welcome to CramPadi 👋</h1>
       <p class="muted">Free JAMB &amp; WAEC practice for science, arts and commercial students.
       Works offline after this first load. ${days > 0 ? `JAMB starts in <strong>${days} days</strong>.` : ""}</p>
@@ -312,16 +312,16 @@ function screenOnboarding() {
         <input type="text" id="obName" placeholder="e.g. Adaeze" autocomplete="given-name"
                value="${esc(S.profile.name)}" maxlength="30">
       </div>
-      <h3>Which exam you dey prepare for?</h3>
+      <h3>Which exam are you preparing for?</h3>
       <div class="chip-row" id="obExamChips">
         ${["JAMB", "WAEC"].map((x) =>
           `<button class="chip ${obExam === x ? "selected" : ""}" data-action="ob-exam" data-exam="${x}">${x}</button>`).join("")}
       </div>
-      <h3>Pick 3 subjects (English don join already)</h3>
+      <h3>Pick 3 subjects (English is already included)</h3>
       <div id="obSubjectChips">${subjectChipsHtml(obSubjects, "ob-subject")}</div>
       <p class="small muted" id="obSubjectHint"></p>
       <h3>Your own JAMB target — everybody target different 🎯</h3>
-      <p class="small muted">Pick the score YOU need for your course. CramPadi go build your daily plan around am.</p>
+      <p class="small muted">Pick the score YOU need for your course. CramPadi will build your daily plan around it.</p>
       <div class="chip-row" id="obTargetChips">
         ${[180, 200, 220, 250, 280, 300, 320].map((t) =>
           `<button class="chip ${obTarget === t ? "selected" : ""}" data-action="ob-target" data-target="${t}">${t}</button>`).join("")}
@@ -331,7 +331,7 @@ function screenOnboarding() {
         <input type="range" id="obTargetRange" min="140" max="380" step="5" value="${obTarget}" style="width:100%">
       </div>
       <div class="field">
-        <label for="obCourse">Course / school you dey target (optional)</label>
+        <label for="obCourse">Course / school you are targeting (optional)</label>
         <input type="text" id="obCourse" placeholder="e.g. Medicine, UNILAG" maxlength="60" value="${esc(S.profile.course || "")}">
       </div>
       <button class="btn btn-primary" data-action="ob-start">Start practising</button>
@@ -361,7 +361,7 @@ function finishOnboarding(skip) {
   S.profile.onboarded = true;
   save();
   render("home");
-  toast(skip ? "No wahala — you can set am later in Settings." :
+  toast(skip ? "No problem — you can set it later in Settings." :
     `Welcome${S.profile.name ? ", " + S.profile.name : ""}! Let's cram 💪`);
 }
 
@@ -451,7 +451,7 @@ function screenPractice() {
     ${STREAMS.map((stream) => `
       <p class="stream-title">${stream}</p>
       <div class="subject-list">${SUBJECTS.filter((x) => x.stream === stream).map(row).join("")}</div>`).join("")}
-    <p class="small muted">⭐ = your 4 chosen subjects. You fit practise any subject, any stream.</p>`;
+    <p class="small muted">⭐ = your 4 chosen subjects. You can practise any subject, any stream.</p>`;
 }
 function screenSubject(subject) {
   setActiveNav("practice");
@@ -478,15 +478,13 @@ function screenSubject(subject) {
 }
 
 
-/* ---------- explanations: deep (offline) + Pidgin + Ask AI (online) ---------- */
+/* ---------- explanations: deep (offline) + Ask AI (online) ---------- */
 function explainButtonsHtml(q) {
   return `<div class="explain-btns">
       ${q.deepExplanation ? `<button data-action="toggle-explain" data-kind="deep">Explain deeper</button>` : ""}
-      <button data-action="toggle-explain" data-kind="pidgin">Explain am for Pidgin</button>
       <button data-action="ask-ai" data-qid="${esc(q.id)}">🤖 Ask AI</button>
     </div>
     ${q.deepExplanation ? `<div class="explain-box" data-box="deep" hidden>${esc(q.deepExplanation)}</div>` : ""}
-    <div class="explain-box pidgin" data-box="pidgin" hidden>${esc(q.pidginExplanation)}</div>
     <div class="explain-box ai" data-box="ai" hidden></div>`;
 }
 async function aiFetch(url, options, ms) {
@@ -506,11 +504,11 @@ async function askAI(q, box, btn) {
     return;
   }
   if (!navigator.onLine) {
-    box.textContent = "🤖 Ask AI needs small data — you dey offline now. No wahala: tap \"Explain deeper\" above, e dey work offline.";
+    box.textContent = "🤖 Ask AI needs a little data — you are offline now. No problem: tap \"Explain deeper\" above, it works offline.";
     return;
   }
   btn.disabled = true;
-  box.textContent = "🤖 AI dey think… (question text only, no personal info)";
+  box.textContent = "🤖 AI is thinking… (question text only, no personal info)";
   const prompt =
     "You are a friendly tutor for a Nigerian secondary school student preparing for JAMB/WAEC. " +
     "Explain this " + q.subject + " question (" + q.topic + ") in depth but in simple English: " +
@@ -551,9 +549,9 @@ async function askAI(q, box, btn) {
     text = text.replace(/\*\*/g, "").replace(/^#+\s*/gm, "");
     S.aiCache[q.id] = text;
     save();
-    box.textContent = "🤖 AI explanation (saved — you fit read am offline later). AI fit make mistake, so cross-check with \"Explain deeper\":\n\n" + text;
+    box.textContent = "🤖 AI explanation (saved — you can read it offline later). AI can make mistakes, so cross-check with \"Explain deeper\":\n\n" + text;
   } else {
-    box.textContent = "🤖 AI no fit answer right now (free AI busy or network weak). " +
+    box.textContent = "🤖 AI cannot answer right now (free AI is busy or network is weak). " +
       "Tap \"Explain deeper\" above for the full offline explanation, or try Ask AI again later.";
   }
   btn.disabled = false;
@@ -607,10 +605,10 @@ function screenQuiz() {
     </div>
     ${answered ? `
       <div class="feedback ${correct ? "good" : "bad"}">
-        <p class="verdict">${correct ? "✅ Correct! Na so!" : `❌ Not quite — answer na ${q.correctAnswer}.`}</p>
+        <p class="verdict">${correct ? "✅ Correct! Well done!" : `❌ Not quite — the answer is ${q.correctAnswer}.`}</p>
         <p>${esc(q.explanation)}</p>
         ${explainButtonsHtml(q)}
-        ${!correct ? `<p class="small">📓 Saved to your Mistake Notebook — you go retry am later.</p>` : ""}
+        ${!correct ? `<p class="small">📓 Saved to your Mistake Notebook — you will retry it later.</p>` : ""}
       </div>
       <button class="btn btn-primary" data-action="next-question">
         ${sess.index + 1 >= sess.ids.length ? "See my result 🎉" : "Next question →"}
@@ -672,8 +670,8 @@ function finishSession() {
   save();
   setActiveNav("home");
   const pct = Math.round((score / total) * 100);
-  const msg = pct >= 80 ? "Omo, you dey hot! 🔥" : pct >= 60 ? "Good work — keep pushing!" :
-    pct >= 40 ? "No wahala, na practice dey build am." : "Every expert start somewhere. Retry your mistakes!";
+  const msg = pct >= 80 ? "Excellent — you are on fire! 🔥" : pct >= 60 ? "Good work — keep pushing!" :
+    pct >= 40 ? "No problem — practice is how you improve." : "Every expert start somewhere. Retry your mistakes!";
   app().innerHTML = `
     <div class="card center">
       <p class="muted" style="font-weight:700">${esc(sess.title)} — complete</p>
@@ -724,8 +722,8 @@ function screenPast() {
     </div>
     <div class="card">
       <p><strong>How to use both:</strong> read a real past paper online, note the topics
-      wey repeat, then come back here and drill those topics offline with Today's 20,
-      subject practice and your Mistake Notebook. Na so top scorers dey do am.</p>
+      that repeat, then come back here and drill those topics offline with Today's 20,
+      subject practice and your Mistake Notebook. That is how top scorers do it.</p>
       <button class="btn btn-primary" data-action="nav" data-screen="practice">Drill past-question topics offline</button>
     </div>`;
 }
@@ -764,8 +762,8 @@ function screenNovel() {
       <h2>Themes & lessons</h2>
       <div class="card">${nv.themes.map((t) => `<p style="margin:.35rem 0"><strong>${esc(t[0])}:</strong> ${esc(t[1])}</p>`).join("")}</div>
       <button class="btn btn-amber" data-action="novel-quiz" data-count="20">▶️ Now test yourself — 20 novel questions</button>
-      <p class="small muted">Summary by CramPadi for revision. Still read the book itself — JAMB fit ask small details.</p>`;
-  }).catch(() => { app().innerHTML = `<div class="card"><p>Story never download yet — open CramPadi once with data, then e go work offline.</p></div>`; });
+      <p class="small muted">Summary by CramPadi for revision. Still read the book itself — JAMB may ask small details.</p>`;
+  }).catch(() => { app().innerHTML = `<div class="card"><p>Story has not downloaded yet — open CramPadi once with data, then it will work offline.</p></div>`; });
 }
 
 
@@ -808,11 +806,11 @@ function screenCoach() {
   const guide = COURSE_GUIDE.find((g) => g[0].test(courseText));
   const need = guide ? Math.max(target, guide[2]) : target;
   let verdict, verdictClass;
-  if (d.projected === null) { verdict = "I need small data first: answer at least 20 questions (Today's 20) make I fit judge your level."; verdictClass = ""; }
-  else if (d.projected >= need + 15) { verdict = `🔥 You don exceed am! At your current rate you dey around ${d.projected}/400 — above your ${target} target${guide ? " and the usual " + guide[1] + " range (~" + guide[2] + "+)" : ""}. No relax: keep streak, do mocks, and you fit even aim higher.`; verdictClass = "good"; }
-  else if (d.projected >= need - 20) { verdict = `✅ You dey on track. Current rate about ${d.projected}/400 against ${need} needed. Small push — fix mistakes, weak topics, one mock every week — go carry you enter.`; verdictClass = "good"; }
-  else if (d.projected >= need - 60) { verdict = `⚠️ E go hard like this. Current rate about ${d.projected}/400, you need ${need}. Gap na ${need - d.projected} marks. With ${d.days} days left e still possible IF you do Today's 20 daily, clear Mistake Notebook, and attack your weakest subject first. No be time to dey do only subject wey you like.`; verdictClass = "warn"; }
-  else { verdict = `🚨 Truth talk: at this rate (${d.projected}/400) you no go meet ${need}${guide ? " for " + guide[1] : ""}. No waste money yet. Two options: (1) serious daily work for the next ${d.days} days to close ${need - d.projected} marks gap, or (2) choose course wey your current level fit carry — see advice below. Better adjust now than pay form money wey go waste.`; verdictClass = "bad"; }
+  if (d.projected === null) { verdict = "I need a little data first: answer at least 20 questions (Today's 20) so I can judge your level."; verdictClass = ""; }
+  else if (d.projected >= need + 15) { verdict = `🔥 You have exceeded it! At your current rate you are around ${d.projected}/400 — above your ${target} target${guide ? " and the usual " + guide[1] + " range (~" + guide[2] + "+)" : ""}. Do not relax: keep your streak, do mocks, and you can even aim higher.`; verdictClass = "good"; }
+  else if (d.projected >= need - 20) { verdict = `✅ You are on track. Current rate about ${d.projected}/400 against ${need} needed. Small push — fix mistakes, weak topics, one mock every week — will get you there.`; verdictClass = "good"; }
+  else if (d.projected >= need - 60) { verdict = `⚠️ This will be difficult at the current rate. Current rate about ${d.projected}/400, you need ${need}. The gap is ${need - d.projected} marks. With ${d.days} days left it is still possible IF you do Today's 20 daily, clear Mistake Notebook, and attack your weakest subject first. This is not the time to practise only subjects you like.`; verdictClass = "warn"; }
+  else { verdict = `🚨 Honest truth: at this rate (${d.projected}/400) you will not meet ${need}${guide ? " for " + guide[1] : ""}. No waste money yet. Two options: (1) serious daily work for the next ${d.days} days to close ${need - d.projected} marks gap, or (2) choose a course your current level can carry — see advice below. Better to adjust now than waste money on a form.`; verdictClass = "bad"; }
   const weakest = d.per.filter((p) => p.pct !== null).sort((a, b) => a.pct - b.pct)[0];
   const perDay = d.days > 0 ? Math.max(20, Math.ceil(((need - (d.projected || 0)) > 40 ? 40 : 20))) : 20;
   app().innerHTML = `
@@ -821,20 +819,20 @@ function screenCoach() {
     <div class="card">
       <p style="font-size:1.02rem">${verdict}</p>
       ${d.projected !== null ? `<div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.round((d.projected / need) * 100))}%"></div></div>
-      <p class="small muted">Projected ${d.projected}/400 · needed ${need} · practice accuracy ${d.answered ? Math.round((d.correct / d.answered) * 100) : 0}% over ${d.answered} questions${d.bestMock ? " · best mock ≈ " + d.bestMock + "/400" : ""}. Estimate only, no be guarantee.</p>` : ""}
+      <p class="small muted">Projected ${d.projected}/400 · needed ${need} · practice accuracy ${d.answered ? Math.round((d.correct / d.answered) * 100) : 0}% over ${d.answered} questions${d.bestMock ? " · best mock ≈ " + d.bestMock + "/400" : ""}. Estimate only, not a guarantee.</p>` : ""}
     </div>
     <div class="card">
       <h3>Your subjects</h3>
       ${d.per.map((p) => `<div class="list-row"><span>${subjectIcon(p.sub)} ${esc(p.sub)}</span><span>${p.pct === null ? "never start" : p.pct + "% · " + p.answered + " answered"}</span></div>`).join("")}
-      ${weakest ? `<p><strong>Biggest leak:</strong> ${esc(weakest.sub)} (${weakest.pct}%). Na there marks dey hide.</p>
+      ${weakest ? `<p><strong>Biggest leak:</strong> ${esc(weakest.sub)} (${weakest.pct}%). That is where the marks are hiding.</p>
       <button class="btn btn-soft" data-action="practice-mixed" data-subject="${esc(weakest.sub)}">Drill ${esc(weakest.sub)} now</button>` : ""}
     </div>
     <div class="card">
       <h3>Course advice</h3>
-      ${guide ? `<p>${esc(guide[1])} usually need around <strong>${guide[2]}+</strong> for competitive schools (cut-offs vary by school/year — always check your school). ${d.projected !== null && d.projected < guide[2] - 40
+      ${guide ? `<p>${esc(guide[1])} usually needs around <strong>${guide[2]}+</strong> for competitive schools (cut-offs vary by school/year — always check your school). ${d.projected !== null && d.projected < guide[2] - 40
         ? `At ${d.projected} projected, consider also: <strong>${guide[3].join(", ")}</strong>. Dem still respect, and admission chance higher. No let one course name waste your year and money.`
-        : `Your current level fit compete if you keep working. Still get backup course for mind.`}</p>`
-      : `<p>Add your course for Settings (e.g. Law, Medicine, Accounting) make Coach fit compare your level with wetin that course usually need, and suggest backup courses if gap too big.</p>
+        : `Your current level can compete if you keep working. Still keep a backup course in mind.`}</p>`
+      : `<p>Add your course in Settings (e.g. Law, Medicine, Accounting) so Coach can compare your level with what that course usually needs, and suggest backup courses if gap too big.</p>
       <button class="btn btn-soft" data-action="nav" data-screen="settings">Add my course</button>`}
     </div>
     <div class="card">
@@ -842,18 +840,18 @@ function screenCoach() {
       <p>• ${perDay} questions daily (Today's 20${perDay > 20 ? " + 20 extra weak-topic" : ""})<br>
       • Clear Mistake Notebook every 2 days<br>
       • One Mini Mock every week, review every wrong answer<br>
-      • Wounds to Wings quiz twice a week — na free marks for English</p>
+      • Wounds to Wings quiz twice a week — easy marks in English</p>
       <button class="btn btn-amber" data-action="today20">Start Today's 20</button>
     </div>
     <div class="card">
       <h3>🏆 Month-end challenge</h3>
       <p>This month: <strong>${d.month.answered} questions</strong> · ${d.month.correct} correct · ${d.month.days} active days · 🔥 ${S.streak.count}-day streak.</p>
-      <p class="small muted">Top students for month-end reward: keep streak alive, answer daily, then share your month score to enter. Reward rules go announce by CramPadi team.</p>
+      <p class="small muted">Top students for month-end reward: keep streak alive, answer daily, then share your month score to enter. Reward rules will be announced by the CramPadi team.</p>
       <button class="btn btn-soft" data-action="share-month">Share my month score</button>
     </div>
     <div class="card">
       <h3>Ask AI Coach (online)</h3>
-      <p class="small muted">Online AI go read your summary (no name, no personal info) and advise you. If network/AI busy, the Coach analysis above still stand — na the same numbers.</p>
+      <p class="small muted">Online AI will read your summary (no name, no personal info) and advise you. If network/AI busy, the Coach analysis above still stands — it uses the same numbers.</p>
       <button class="btn btn-primary" data-action="ask-coach">🤖 Ask AI Coach</button>
       <div class="explain-box ai" data-box="coach" hidden></div>
     </div>`;
@@ -862,9 +860,9 @@ async function askCoach(box, btn) {
   box.hidden = false;
   const d = coachData();
   const summary = `Target ${S.profile.target}/400, course ${S.profile.course || "not set"}, subjects ${S.profile.subjects.join(", ")}, projected score ${d.projected ?? "unknown"}, practice accuracy ${d.answered ? Math.round((d.correct / d.answered) * 100) : 0}% over ${d.answered} questions, best mock ${d.bestMock ?? "none"}, streak ${S.streak.count} days, ${d.days} days to exam. Per subject: ${d.per.map((p) => p.sub + " " + (p.pct ?? "?") + "%").join(", ")}.`;
-  if (!navigator.onLine) { box.textContent = "🤖 You dey offline. Coach analysis above na your answer — e dey work without data."; return; }
-  btn.disabled = true; box.textContent = "🤖 AI Coach dey think…";
-  const prompt = "You are CramPadi AI Coach for a Nigerian JAMB student. Be honest, kind, direct, small Pidgin flavour. Based on this summary, say: (1) will they meet their target/course at this rate, (2) exact daily plan, (3) backup course advice if gap is big so they don't waste money. Under 200 words, plain text. Summary: " + summary;
+  if (!navigator.onLine) { box.textContent = "🤖 You are offline. The Coach analysis above is your answer — it works without data."; return; }
+  btn.disabled = true; box.textContent = "🤖 AI Coach is thinking…";
+  const prompt = "You are CramPadi AI Coach for a Nigerian JAMB student. Be honest, kind, direct, friendly tone. Based on this summary, say: (1) will they meet their target/course at this rate, (2) exact daily plan, (3) backup course advice if gap is big so they don't waste money. Under 200 words, plain text. Summary: " + summary;
   const attempts = [
     async () => { const raw = await aiFetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "Meta-Llama-3_3-70B-Instruct", max_tokens: 500, messages: [{ role: "user", content: prompt }] }) }, 25000); return (JSON.parse(raw).choices[0].message.content || "").trim(); },
     async () => { const raw = await aiFetch("https://text.pollinations.ai/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: prompt }] }) }, 25000); try { return (JSON.parse(raw).choices[0].message.content || "").trim(); } catch (e) { return raw.trim(); } }
@@ -873,7 +871,7 @@ async function askCoach(box, btn) {
   for (const a of attempts) { try { text = await a(); if (text && !/free limit|rate limit|api key/i.test(text)) break; text = ""; } catch (e) { text = ""; } }
   btn.disabled = false;
   box.textContent = text ? "🤖 AI Coach:\n\n" + text.replace(/\*\*/g, "") :
-    "🤖 Online AI busy right now (free AI dey rate-limit). No wahala — the Coach verdict above use your real numbers and e stand. Try Ask AI again later.";
+    "🤖 Online AI is busy right now (free AI is rate-limited). No problem — the Coach verdict above uses your real numbers and it stands. Try Ask AI again later.";
 }
 
 
@@ -891,9 +889,9 @@ function screenYears() {
   app().innerHTML = `
     <h1>📅 Past questions by year</h1>
     <p class="muted">Pick exam, subject and year (2001–2026). CramPadi go give you a full set
-    in that year's past-question style — the topics and question types wey examiners repeat.
-    Na practice sets modelled on past papers, no be the actual paper (JAMB/WAEC own those;
-    official links dey for Real past questions page).</p>
+    in that year's past-question style — the topics and question types examiners repeat.
+    These are practice sets modelled on past papers, not the actual papers (JAMB/WAEC own those;
+    official links are on the Real past questions page).</p>
     <div class="card">
       <h3>Exam</h3>
       <div class="chip-row">${["JAMB", "WAEC"].map((x) => `<button class="chip ${yearExam === x ? "selected" : ""}" data-action="year-exam" data-exam="${x}">${x}</button>`).join("")}</div>
@@ -905,7 +903,7 @@ function screenYears() {
       <button class="btn btn-soft" data-action="year-start" data-count="40">Full paper style — 40 questions</button>
       <p class="small muted">Same year + subject always give the same set, like real paper. Finish am, then try another year.</p>
     </div>
-    <button class="btn btn-primary" data-action="nav" data-screen="repeated">🔁 Repeated Classics — questions wey repeat every year</button>
+    <button class="btn btn-primary" data-action="nav" data-screen="repeated">🔁 Repeated Classics — questions that repeat every year</button>
     <button class="btn btn-primary" data-action="nav" data-screen="years">📅 Past questions by year (2001–2026)</button>
     <button class="btn btn-soft" data-action="nav" data-screen="repeated">🔁 Repeated Classics</button>
     <button class="btn btn-ghost" data-action="nav" data-screen="past">Real past papers (official links, online)</button>`;
@@ -918,7 +916,7 @@ function screenRepeated() {
   app().innerHTML = `
     <h1>🔁 Repeated Classics</h1>
     <p class="muted">${pool.length} questions of the exact types JAMB/WAEC repeat almost every year
-    from 2001 till today — reworded with new numbers/names. Master these, you don collect free marks.</p>
+    from 2001 till today — reworded with new numbers/names. Master these and you will collect easy marks.</p>
     <button class="btn btn-amber" data-action="repeated-start" data-subject="">▶️ Mixed Repeated Classics — 20 questions</button>
     <div class="subject-list">
       ${Object.keys(bySub).sort().map((sub) => `
@@ -951,7 +949,7 @@ function screenMistakes() {
   app().innerHTML = `
     <h1>📓 Mistake Notebook</h1>
     <p class="muted"><strong>${ids.length}</strong> question${ids.length > 1 ? "s" : ""} waiting.
-    Get one right and it leaves the notebook. This na where score dey grow fastest.</p>
+    Get one right and it leaves the notebook. This is where your score grows fastest.</p>
     <button class="btn btn-amber" data-action="retry-mistakes" style="font-size:1.1rem">
       🔁 Retry my mistakes (${Math.min(ids.length, 20)} questions)
     </button>
@@ -1106,7 +1104,7 @@ function screenMockResult(score, total, breakdown, review, auto) {
       <p class="score-big">${score}/${total}</p>
       <p><strong>${pct}%</strong> · roughly <strong>${scaled}/400</strong> at this rate
       <span class="muted">(estimate only — not a guarantee)</span></p>
-      <p class="muted">⭐ +30 XP · 🔥 ${S.streak.count}-day streak · Wrong answers don enter your Mistake Notebook.</p>
+      <p class="muted">⭐ +30 XP · 🔥 ${S.streak.count}-day streak · Wrong answers have entered your Mistake Notebook.</p>
       <button class="btn btn-amber" data-action="share-mock" data-score="${score}" data-total="${total}">📤 Share my score</button>
       <button class="btn btn-soft" data-action="nav" data-screen="mistakes">📓 Fix my mistakes</button>
       <button class="btn btn-primary" data-action="nav" data-screen="home">Back home</button>
@@ -1169,7 +1167,7 @@ function screenProgress() {
       <div class="progress-track"><div class="progress-fill amber" style="width:${levelProgress()}%"></div></div>
       <p class="small muted">Best Mini Mock: <strong>${S.bestMock ? S.bestMock.score + "/" + S.bestMock.total : "never try yet"}</strong>
       · Target: <strong>${S.profile.target}/400</strong>
-      · ${daysToExam() > 0 ? daysToExam() + " days to JAMB" : "Exam window don open"}</p>
+      · ${daysToExam() > 0 ? daysToExam() + " days to JAMB" : "Exam window is open"}</p>
       ${readiness !== null
         ? `<p>🎯 Estimated readiness: <strong>about ${readiness}/400</strong> based on your practice so far.
            <span class="muted">Na estimate, no be guarantee — more practice, better estimate.</span></p>
@@ -1194,7 +1192,7 @@ function screenProgress() {
           <span><span class="tag amber">${t.pct}%</span>
           <button class="chip" data-action="practice-topic" data-subject="${esc(t.subject)}" data-topic="${esc(t.topic)}">Practise</button></span>
         </div>`).join("")
-        : `<p class="muted">Answer more questions and your weak topics go show here, so you fit attack them.</p>`}
+        : `<p class="muted">Answer more questions and your weak topics will show here, so you can attack them.</p>`}
     </div>
     <h2>Streak calendar (last 28 days)</h2>
     <div class="card"><div class="calendar">
@@ -1235,7 +1233,7 @@ function screenSettings() {
         <input type="range" id="setTargetRange" min="140" max="380" step="5" value="${setTarget}" style="width:100%">
       </div>
       <div class="field">
-        <label for="setCourse">Course / school you dey target (optional)</label>
+        <label for="setCourse">Course / school you are targeting (optional)</label>
         <input type="text" id="setCourse" maxlength="60" placeholder="e.g. Law, OAU" value="${esc(S.profile.course || "")}">
       </div>
       <div class="field">
@@ -1248,14 +1246,14 @@ function screenSettings() {
     <div class="card">
       <h3>📴 Offline &amp; storage</h3>
       <p>Questions downloaded: <strong>${QUESTIONS.length ? "Yes — " + QUESTIONS.length + " questions, works offline ✅" : "Not yet"}</strong></p>
-      <p>Offline mode: <strong>${offlineReady ? "Active — airplane mode no fit stop you" : "Activates after first load; keep this page open a few seconds"}</strong></p>
+      <p>Offline mode: <strong>${offlineReady ? "Active — airplane mode cannot stop you" : "Activates after first load; keep this page open a few seconds"}</strong></p>
       <p>Installed as app: <strong>${isStandalone() ? "Yes ✅" : "Not yet"}</strong></p>
-      <p class="small muted">Progress, streak and Mistake Notebook dey saved on this phone only. No account, no server.</p>
+      <p class="small muted">Progress, streak and Mistake Notebook are saved on this phone only. No account, no server.</p>
       ${installButtonHtml()}
     </div>
     <div class="card">
       <h3>Start afresh</h3>
-      <p class="muted">Reset go clear your streak, XP, mistakes and progress for this phone. E no fit undo.</p>
+      <p class="muted">Reset will clear your streak, XP, mistakes and progress on this phone. It cannot be undone.</p>
       <button class="btn btn-danger" data-action="reset-progress">Reset all progress</button>
     </div>`;
   updateSetHint();
@@ -1324,7 +1322,7 @@ document.addEventListener("click", (e) => {
     if (q && box) askAI(q, box, el);
   }
   else if (a === "share-app") {
-    shareScore("CramPadi — free JAMB & WAEC practice wey dey work offline 📚 20 questions a day. No data? No wahala. Try am: " + location.origin + location.pathname);
+    shareScore("CramPadi — free JAMB & WAEC practice that works offline 📚 20 questions a day. No data? No problem. Try it: " + location.origin + location.pathname);
   }
   else if (a === "toggle-pidgin") {
     const box = el.parentElement.querySelector(".pidgin-box");
@@ -1428,7 +1426,7 @@ document.addEventListener("click", (e) => {
   }
   else if (a === "reset-progress") {
     showModal(`<h2>Reset everything?</h2>
-      <p>Streak, XP, Mistake Notebook and all progress for this phone go clear. E no fit undo.</p>
+      <p>Streak, XP, Mistake Notebook and all progress on this phone will be cleared. It cannot be undone.</p>
       <button class="btn btn-danger" data-action="reset-confirm">Yes, reset am</button>
       <button class="btn btn-ghost" data-action="close-modal">Keep my progress</button>`);
   }
@@ -1436,7 +1434,7 @@ document.addEventListener("click", (e) => {
     const profile = S.profile;
     S = defaultState();
     S.profile = profile;
-    save(); closeModal(); render("home"); toast("Fresh start 🌱 You fit do am!");
+    save(); closeModal(); render("home"); toast("Fresh start 🌱 You can do it!");
   }
 });
 document.querySelectorAll("#bottomNav button").forEach((b) =>
@@ -1473,7 +1471,7 @@ async function boot() {
       <p style="font-size:2.2rem;margin:0">📴</p>
       <h2>Questions never download yet</h2>
       <p class="muted">CramPadi needs small data the first time to download your questions.
-      After that, everything works offline — no data, no wahala.</p>
+      After that, everything works offline — no data, no problem.</p>
       <button class="btn btn-primary" onclick="location.reload()">Try again</button></div>`;
     return;
   }

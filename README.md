@@ -1,6 +1,6 @@
 # CramPadi 📚
 
-**20 questions a day. No data? No wahala.**
+**20 questions a day. No data? No problem.**
 
 A free, offline-first JAMB & WAEC practice Progressive Web App (PWA) for Nigerian
 science, arts and commercial students. Installable on the home screen, works fully offline after the first

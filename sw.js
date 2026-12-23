@@ -1,6 +1,6 @@
 /* CramPadi service worker — offline-first.
    Bump CACHE_VERSION whenever app files or questions change. */
-const CACHE_VERSION = "crampadi-v6";
+const CACHE_VERSION = "crampadi-v7";
 const CORE_ASSETS = [
   "./",
   "./index.html",
