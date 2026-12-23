@@ -26,7 +26,7 @@ p{margin:.35rem 0}
 .brand-text strong{color:var(--green);font-weight:800}
 .header-actions{display:flex;align-items:center;gap:.45rem}
 .streak-pill{background:var(--green-soft);color:var(--green-dark);padding:.3rem .65rem;border-radius:999px;font-weight:650;font-size:.85rem}
-.icon-btn{background:#fff;border:1px solid var(--line);width:38px;height:38px;border-radius:9px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.icon-btn{background:#fff;border:1px solid var(--line);height:38px;padding:0 .7rem;white-space:nowrap;border-radius:9px;font-size:.8rem;font-weight:700;color:var(--muted)}
 .app-main{max-width:620px;margin:0 auto;padding:1rem .95rem 0}
 .app-footer{max-width:620px;margin:1.4rem auto 0;padding:0 1rem;text-align:center;color:var(--muted);font-size:.78rem}
 .footer-sub{margin-top:.1rem}

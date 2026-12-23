@@ -451,7 +451,7 @@ function screenPractice() {
  ${STREAMS.map((stream) => `
  <p class="stream-title">${stream}</p>
  <div class="subject-list">${SUBJECTS.filter((x) => x.stream === stream).map(row).join("")}</div>`).join("")}
- <p class="small muted">= your 4 chosen subjects. You can practise any subject, any stream.</p>`;
+ <p class="small muted">Your 4 chosen subjects are marked in your plan. You can practise any subject, any stream.</p>`;
 }
 function screenSubject(subject) {
  setActiveNav("practice");
