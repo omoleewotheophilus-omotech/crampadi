@@ -25,7 +25,7 @@ load, and needs no account, backend, API key or payment.
 
 ## Question bank
 
-1,020 original practice questions modelled on JAMB/WAEC syllabus and past-question
+1,080 original practice questions modelled on JAMB/WAEC syllabus and past-question
 topic patterns, in `data/questions-1.json` … `data/questions-5.json` (split for light downloads): Use of English, Mathematics, Biology,
 Chemistry, Physics, Government, Economics, Literature in English (35 each);
 Agricultural Science, Geography, Christian Religious Studies, History, Financial

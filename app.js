@@ -38,7 +38,7 @@ function defaultState() {
     profile: {
       name: "", onboarded: false, exam: "JAMB",
       subjects: [ENGLISH, "Mathematics", "Biology", "Chemistry"],
-      target: 250, examDate: DEFAULT_EXAM_DATE
+      target: 250, course: "", examDate: DEFAULT_EXAM_DATE
     },
     xp: 0,
     streak: { count: 0, lastDate: null, days: [] },
@@ -320,10 +320,19 @@ function screenOnboarding() {
       <h3>Pick 3 subjects (English don join already)</h3>
       <div id="obSubjectChips">${subjectChipsHtml(obSubjects, "ob-subject")}</div>
       <p class="small muted" id="obSubjectHint"></p>
-      <h3>Your target score (JAMB)</h3>
+      <h3>Your own JAMB target — everybody target different 🎯</h3>
+      <p class="small muted">Pick the score YOU need for your course. CramPadi go build your daily plan around am.</p>
       <div class="chip-row" id="obTargetChips">
-        ${[200, 250, 300].map((t) =>
-          `<button class="chip ${obTarget === t ? "selected" : ""}" data-action="ob-target" data-target="${t}">${t === 300 ? "300+" : t}</button>`).join("")}
+        ${[180, 200, 220, 250, 280, 300, 320].map((t) =>
+          `<button class="chip ${obTarget === t ? "selected" : ""}" data-action="ob-target" data-target="${t}">${t}</button>`).join("")}
+      </div>
+      <div class="field">
+        <label for="obTargetRange">Or slide to your exact target: <strong id="obTargetVal">${obTarget}</strong>/400</label>
+        <input type="range" id="obTargetRange" min="140" max="380" step="5" value="${obTarget}" style="width:100%">
+      </div>
+      <div class="field">
+        <label for="obCourse">Course / school you dey target (optional)</label>
+        <input type="text" id="obCourse" placeholder="e.g. Medicine, UNILAG" maxlength="60" value="${esc(S.profile.course || "")}">
       </div>
       <button class="btn btn-primary" data-action="ob-start">Start practising</button>
       <button class="btn btn-soft" data-action="ob-skip">Skip for now</button>
@@ -346,6 +355,7 @@ function finishOnboarding(skip) {
     S.profile.name = ($("#obName").value || "").trim().slice(0, 30);
     S.profile.subjects = [ENGLISH].concat(obSubjects);
     S.profile.target = obTarget;
+    S.profile.course = (($("#obCourse") || {}).value || "").trim().slice(0, 60);
     S.profile.exam = obExam;
   }
   S.profile.onboarded = true;
@@ -373,8 +383,15 @@ function screenHome() {
     </section>
     <div class="countdown">
       <span><span class="days">${days > 0 ? days : 0}</span> <span class="lbl">days to JAMB<br>${esc(examDateLabel())}</span></span>
-      <span class="lbl" style="text-align:right">Target<br><strong style="font-size:1.1rem">${S.profile.target === 300 ? "300+" : S.profile.target}</strong></span>
+      <span class="lbl" style="text-align:right">Target<br><strong style="font-size:1.1rem">${S.profile.target}/400${S.profile.course ? "<br>" + esc(S.profile.course) : ""}</strong></span>
     </div>
+    <div class="card">
+      <p style="margin:.2rem 0"><strong>🎯 Your ${S.profile.target} plan${S.profile.course ? " for " + esc(S.profile.course) : ""}:</strong>
+      aim about <strong>${Math.ceil(S.profile.target / 4)} marks per subject</strong> across your 4 subjects.
+      ${days > 0 ? `With ${days} days left, Today's 20 daily + fix your mistakes = ${days * 20} questions before exam.` : ""}</p>
+      <button class="btn btn-soft" data-action="nav" data-screen="settings">Change my target</button>
+    </div>
+    <button class="btn btn-primary" data-action="nav" data-screen="novel">📖 Wounds to Wings — JAMB novel: full story + questions</button>
     ${today.today20
       ? `<div class="card center">
            <p style="font-weight:900;font-size:1.05rem">✅ Today's 20 done: ${today.today20.score}/${today.today20.total}</p>
@@ -710,6 +727,44 @@ function screenPast() {
     </div>`;
 }
 
+
+/* ---------- Wounds to Wings (JAMB novel) ---------- */
+let NOVEL = null;
+async function loadNovel() {
+  if (NOVEL) return NOVEL;
+  const res = await fetch("data/novel-story.json");
+  NOVEL = await res.json();
+  return NOVEL;
+}
+function screenNovel() {
+  setActiveNav("practice");
+  app().innerHTML = `<h1>📖 Wounds to Wings</h1><p class="muted">Loading the story…</p>`;
+  loadNovel().then((nv) => {
+    const qs = QUESTIONS.filter((q) => q.topic.startsWith("Wounds to Wings"));
+    app().innerHTML = `
+      <h1>📖 ${esc(nv.title)}</h1>
+      <p class="muted"><em>${esc(nv.subtitle)}</em> by ${esc(nv.author)}</p>
+      <div class="card"><p>${esc(nv.about)}</p>
+        <button class="btn btn-amber" data-action="novel-quiz" data-count="20">▶️ Novel quiz — 20 questions</button>
+        <button class="btn btn-soft" data-action="novel-quiz" data-count="60">Full novel test — ${qs.length} questions</button>
+      </div>
+      <h2>The full story, chapter by chapter</h2>
+      ${nv.chapters.map((c) => `
+        <details class="card">
+          <summary style="font-weight:800;cursor:pointer">Chapter ${c.n}: ${esc(c.title)} <span class="muted small">(pp. ${esc(c.pages)})</span></summary>
+          <p>${esc(c.summary)}</p>
+          <p class="small"><strong>Exam key points:</strong> ${esc(c.key)}</p>
+          <button class="btn btn-soft" data-action="novel-chapter" data-chapter="${c.n}">Practise Chapter ${c.n} questions</button>
+        </details>`).join("")}
+      <h2>Characters</h2>
+      <div class="card">${nv.characters.map((c) => `<p style="margin:.35rem 0"><strong>${esc(c[0])}</strong> — ${esc(c[1])}</p>`).join("")}</div>
+      <h2>Themes & lessons</h2>
+      <div class="card">${nv.themes.map((t) => `<p style="margin:.35rem 0"><strong>${esc(t[0])}:</strong> ${esc(t[1])}</p>`).join("")}</div>
+      <button class="btn btn-amber" data-action="novel-quiz" data-count="20">▶️ Now test yourself — 20 novel questions</button>
+      <p class="small muted">Summary by CramPadi for revision. Still read the book itself — JAMB fit ask small details.</p>`;
+  }).catch(() => { app().innerHTML = `<div class="card"><p>Story never download yet — open CramPadi once with data, then e go work offline.</p></div>`; });
+}
+
 /* ---------- Mistake Notebook ---------- */
 function screenMistakes() {
   setActiveNav("mistakes");
@@ -948,13 +1003,13 @@ function screenProgress() {
       <h3>⭐ Level ${level()} · ${S.xp} XP</h3>
       <div class="progress-track"><div class="progress-fill amber" style="width:${levelProgress()}%"></div></div>
       <p class="small muted">Best Mini Mock: <strong>${S.bestMock ? S.bestMock.score + "/" + S.bestMock.total : "never try yet"}</strong>
-      · Target: <strong>${S.profile.target === 300 ? "300+" : S.profile.target}</strong>
+      · Target: <strong>${S.profile.target}/400</strong>
       · ${daysToExam() > 0 ? daysToExam() + " days to JAMB" : "Exam window don open"}</p>
       ${readiness !== null
         ? `<p>🎯 Estimated readiness: <strong>about ${readiness}/400</strong> based on your practice so far.
            <span class="muted">Na estimate, no be guarantee — more practice, better estimate.</span></p>
            <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.round((readiness / S.profile.target) * 100))}%"></div></div>
-           <p class="small muted">${Math.min(100, Math.round((readiness / S.profile.target) * 100))}% of the way to your ${S.profile.target === 300 ? "300+" : S.profile.target} target.</p>`
+           <p class="small muted">${Math.min(100, Math.round((readiness / S.profile.target) * 100))}% of the way to your ${S.profile.target} target.</p>`
         : `<p class="muted">Answer at least 20 questions and CramPadi go estimate your readiness toward your target.</p>`}
     </div>
     <h2>Accuracy by subject</h2>
@@ -1005,10 +1060,18 @@ function screenSettings() {
       <h3>Your 4 subjects</h3>
       ${subjectChipsHtml(setSubjects, "set-subject")}
       <p class="small muted" id="setSubjectHint"></p>
-      <h3>Target score</h3>
+      <h3>Your own JAMB target 🎯</h3>
       <div class="chip-row">
-        ${[200, 250, 300].map((t) =>
-          `<button class="chip ${setTarget === t ? "selected" : ""}" data-action="set-target" data-target="${t}">${t === 300 ? "300+" : t}</button>`).join("")}
+        ${[180, 200, 220, 250, 280, 300, 320].map((t) =>
+          `<button class="chip ${setTarget === t ? "selected" : ""}" data-action="set-target" data-target="${t}">${t}</button>`).join("")}
+      </div>
+      <div class="field">
+        <label for="setTargetRange">Exact target: <strong id="setTargetVal">${setTarget}</strong>/400</label>
+        <input type="range" id="setTargetRange" min="140" max="380" step="5" value="${setTarget}" style="width:100%">
+      </div>
+      <div class="field">
+        <label for="setCourse">Course / school you dey target (optional)</label>
+        <input type="text" id="setCourse" maxlength="60" placeholder="e.g. Law, OAU" value="${esc(S.profile.course || "")}">
       </div>
       <div class="field">
         <label for="setExamDate">JAMB exam date (countdown target)</label>
@@ -1049,7 +1112,7 @@ function render(screen) {
   currentScreen = screen;
   if (!S.profile.onboarded && screen !== "onboarding") screen = "onboarding";
   ({ onboarding: screenOnboarding, home: screenHome, practice: screenPractice,
-     mistakes: screenMistakes, mock: screenMockIntro, past: screenPast, progress: screenProgress,
+     mistakes: screenMistakes, mock: screenMockIntro, past: screenPast, novel: screenNovel, progress: screenProgress,
      settings: screenSettings, quiz: screenQuiz }[screen] || screenHome)();
   updateChrome();
 }
@@ -1058,6 +1121,15 @@ document.addEventListener("click", (e) => {
   if (!el) return;
   const a = el.dataset.action;
   if (a === "nav") render(el.dataset.screen);
+  else if (a === "novel-quiz") {
+    const pool = shuffle(QUESTIONS.filter((q) => q.topic.startsWith("Wounds to Wings")));
+    startSession("practice", "Wounds to Wings quiz", pool.slice(0, Number(el.dataset.count) || 20));
+  }
+  else if (a === "novel-chapter") {
+    const pool = shuffle(QUESTIONS.filter((q) => q.topic === "Wounds to Wings Ch." + el.dataset.chapter));
+    if (pool.length) startSession("practice", "Wounds to Wings Ch." + el.dataset.chapter, pool);
+    else toast("No questions for this chapter yet.");
+  }
   else if (a === "install") installApp();
   else if (a === "close-modal") closeModal();
   else if (a === "toggle-explain") {
@@ -1167,6 +1239,7 @@ document.addEventListener("click", (e) => {
     S.profile.name = ($("#setName").value || "").trim().slice(0, 30);
     S.profile.subjects = [ENGLISH].concat(setSubjects);
     S.profile.target = setTarget;
+    S.profile.course = (($("#setCourse") || {}).value || "").trim().slice(0, 60);
     S.profile.exam = setExam;
     practiceExam = setExam;
     const d = $("#setExamDate").value;
@@ -1192,6 +1265,10 @@ $("#brandBtn").addEventListener("click", () => render("home"));
 $("#settingsBtn").addEventListener("click", () => render("settings"));
 
 function updateOfflineBar() { $("#offlineBar").hidden = navigator.onLine; }
+document.addEventListener("input", (e) => {
+  if (e.target.id === "obTargetRange") { obTarget = Number(e.target.value); const v = $("#obTargetVal"); if (v) v.textContent = obTarget; }
+  if (e.target.id === "setTargetRange") { setTarget = Number(e.target.value); const v = $("#setTargetVal"); if (v) v.textContent = setTarget; }
+});
 window.addEventListener("online", () => { updateOfflineBar(); toast("Back online 🌐"); });
 window.addEventListener("offline", updateOfflineBar);
 
@@ -1209,6 +1286,7 @@ async function boot() {
       return res.json();
     }));
     QUESTIONS = parts.flat();
+    try { const nr = await fetch("data/novel-questions.json"); if (nr.ok) QUESTIONS = QUESTIONS.concat(await nr.json()); } catch (e) {}
   } catch (e) {
     app().innerHTML = `<div class="card center">
       <p style="font-size:2.2rem;margin:0">📴</p>
