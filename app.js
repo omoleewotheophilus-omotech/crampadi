@@ -1467,7 +1467,7 @@ async function boot() {
     }));
     QUESTIONS = parts.flat();
     try { const nr = await fetch("data/novel-questions.json"); if (nr.ok) QUESTIONS = QUESTIONS.concat(await nr.json()); } catch (e) {}
-    try { const rr = await fetch("data/repeated-questions.json"); if (rr.ok) QUESTIONS = QUESTIONS.concat(await rr.json()); } catch (e) {}
+    for (const rn of [1, 2]) { try { const rr = await fetch("data/repeated-" + rn + ".json"); if (rr.ok) QUESTIONS = QUESTIONS.concat(await rr.json()); } catch (e) {} }
   } catch (e) {
     app().innerHTML = `<div class="card center">
       <p style="font-size:2.2rem;margin:0">📴</p>

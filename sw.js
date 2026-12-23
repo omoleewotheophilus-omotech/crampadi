@@ -19,7 +19,8 @@ const CORE_ASSETS = [
   "./data/questions-10.json",
   "./data/novel-story.json",
   "./data/novel-questions.json",
-  "./data/repeated-questions.json",
+  "./data/repeated-1.json",
+  "./data/repeated-2.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png"
