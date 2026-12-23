@@ -391,6 +391,7 @@ function screenHome() {
       ${days > 0 ? `With ${days} days left, Today's 20 daily + fix your mistakes = ${days * 20} questions before exam.` : ""}</p>
       <button class="btn btn-soft" data-action="nav" data-screen="settings">Change my target</button>
     </div>
+    <button class="btn btn-amber" data-action="nav" data-screen="coach">🤖 AI Coach — will I meet my target?</button>
     <button class="btn btn-primary" data-action="nav" data-screen="novel">📖 Wounds to Wings — JAMB novel: full story + questions</button>
     ${today.today20
       ? `<div class="card center">
@@ -765,6 +766,114 @@ function screenNovel() {
   }).catch(() => { app().innerHTML = `<div class="card"><p>Story never download yet — open CramPadi once with data, then e go work offline.</p></div>`; });
 }
 
+
+/* ---------- AI Coach: target + course advice ---------- */
+const COURSE_GUIDE = [
+  [/medicine|surgery|mbbs|doctor/i, "Medicine & Surgery", 280, ["Nursing", "Pharmacy", "Medical Lab Science", "Physiology", "Anatomy"]],
+  [/law/i, "Law", 260, ["English Language", "Mass Communication", "Political Science", "History", "Criminology"]],
+  [/pharmacy/i, "Pharmacy", 260, ["Biochemistry", "Microbiology", "Pharmacology", "Chemistry"]],
+  [/nursing/i, "Nursing", 240, ["Public Health", "Anatomy", "Physiology", "Health Education"]],
+  [/engineer/i, "Engineering", 240, ["Computer Science", "Physics", "Mathematics", "Building Technology"]],
+  [/computer|software|data/i, "Computer Science", 230, ["Statistics", "Mathematics", "Information Technology", "Cyber Security (where offered)"]],
+  [/account/i, "Accounting", 220, ["Business Administration", "Banking & Finance", "Economics", "Marketing"]],
+  [/mass comm|journal/i, "Mass Communication", 220, ["English Language", "Theatre Arts", "Political Science"]],
+  [/econom/i, "Economics", 210, ["Business Administration", "Statistics", "Marketing"]],
+  [/english/i, "English Language", 190, ["Education (English)", "Linguistics", "Theatre Arts"]],
+  [/education|teacher/i, "Education", 170, ["Guidance & Counselling", "Library Science"]],
+];
+function coachData() {
+  const subs = S.profile.subjects;
+  let answered = 0, correct = 0;
+  const per = subs.map((sub) => {
+    const st = S.subjectStats[sub] || { answered: 0, correct: 0 };
+    answered += st.answered; correct += st.correct;
+    return { sub, answered: st.answered, pct: st.answered ? Math.round((st.correct / st.answered) * 100) : null };
+  });
+  const estimate = answered >= 20 ? Math.round((correct / answered) * 400) : null;
+  const bestMock = S.mocks.length ? Math.max(...S.mocks.map((m) => Math.round((m.score / m.total) * 400))) : null;
+  const projected = estimate !== null && bestMock !== null ? Math.round((estimate + bestMock) / 2) : (estimate ?? bestMock);
+  const days = daysToExam();
+  const monthKey = todayKey().slice(0, 7);
+  let mAnswered = 0, mCorrect = 0, mDays = 0;
+  Object.keys(S.daily).forEach((k) => { if (k.startsWith(monthKey)) { mAnswered += S.daily[k].answered || 0; mCorrect += S.daily[k].correct || 0; if ((S.daily[k].answered || 0) > 0) mDays++; } });
+  return { per, answered, correct, estimate, bestMock, projected, days, month: { answered: mAnswered, correct: mCorrect, days: mDays } };
+}
+function screenCoach() {
+  setActiveNav("home");
+  const d = coachData();
+  const target = S.profile.target;
+  const courseText = S.profile.course || "";
+  const guide = COURSE_GUIDE.find((g) => g[0].test(courseText));
+  const need = guide ? Math.max(target, guide[2]) : target;
+  let verdict, verdictClass;
+  if (d.projected === null) { verdict = "I need small data first: answer at least 20 questions (Today's 20) make I fit judge your level."; verdictClass = ""; }
+  else if (d.projected >= need + 15) { verdict = `🔥 You don exceed am! At your current rate you dey around ${d.projected}/400 — above your ${target} target${guide ? " and the usual " + guide[1] + " range (~" + guide[2] + "+)" : ""}. No relax: keep streak, do mocks, and you fit even aim higher.`; verdictClass = "good"; }
+  else if (d.projected >= need - 20) { verdict = `✅ You dey on track. Current rate about ${d.projected}/400 against ${need} needed. Small push — fix mistakes, weak topics, one mock every week — go carry you enter.`; verdictClass = "good"; }
+  else if (d.projected >= need - 60) { verdict = `⚠️ E go hard like this. Current rate about ${d.projected}/400, you need ${need}. Gap na ${need - d.projected} marks. With ${d.days} days left e still possible IF you do Today's 20 daily, clear Mistake Notebook, and attack your weakest subject first. No be time to dey do only subject wey you like.`; verdictClass = "warn"; }
+  else { verdict = `🚨 Truth talk: at this rate (${d.projected}/400) you no go meet ${need}${guide ? " for " + guide[1] : ""}. No waste money yet. Two options: (1) serious daily work for the next ${d.days} days to close ${need - d.projected} marks gap, or (2) choose course wey your current level fit carry — see advice below. Better adjust now than pay form money wey go waste.`; verdictClass = "bad"; }
+  const weakest = d.per.filter((p) => p.pct !== null).sort((a, b) => a.pct - b.pct)[0];
+  const perDay = d.days > 0 ? Math.max(20, Math.ceil(((need - (d.projected || 0)) > 40 ? 40 : 20))) : 20;
+  app().innerHTML = `
+    <h1>🤖 AI Coach</h1>
+    <p class="muted">Your target: <strong>${target}/400</strong>${courseText ? " · " + esc(courseText) : ""} · ${d.days} days to JAMB</p>
+    <div class="card">
+      <p style="font-size:1.02rem">${verdict}</p>
+      ${d.projected !== null ? `<div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.round((d.projected / need) * 100))}%"></div></div>
+      <p class="small muted">Projected ${d.projected}/400 · needed ${need} · practice accuracy ${d.answered ? Math.round((d.correct / d.answered) * 100) : 0}% over ${d.answered} questions${d.bestMock ? " · best mock ≈ " + d.bestMock + "/400" : ""}. Estimate only, no be guarantee.</p>` : ""}
+    </div>
+    <div class="card">
+      <h3>Your subjects</h3>
+      ${d.per.map((p) => `<div class="list-row"><span>${subjectIcon(p.sub)} ${esc(p.sub)}</span><span>${p.pct === null ? "never start" : p.pct + "% · " + p.answered + " answered"}</span></div>`).join("")}
+      ${weakest ? `<p><strong>Biggest leak:</strong> ${esc(weakest.sub)} (${weakest.pct}%). Na there marks dey hide.</p>
+      <button class="btn btn-soft" data-action="practice-mixed" data-subject="${esc(weakest.sub)}">Drill ${esc(weakest.sub)} now</button>` : ""}
+    </div>
+    <div class="card">
+      <h3>Course advice</h3>
+      ${guide ? `<p>${esc(guide[1])} usually need around <strong>${guide[2]}+</strong> for competitive schools (cut-offs vary by school/year — always check your school). ${d.projected !== null && d.projected < guide[2] - 40
+        ? `At ${d.projected} projected, consider also: <strong>${guide[3].join(", ")}</strong>. Dem still respect, and admission chance higher. No let one course name waste your year and money.`
+        : `Your current level fit compete if you keep working. Still get backup course for mind.`}</p>`
+      : `<p>Add your course for Settings (e.g. Law, Medicine, Accounting) make Coach fit compare your level with wetin that course usually need, and suggest backup courses if gap too big.</p>
+      <button class="btn btn-soft" data-action="nav" data-screen="settings">Add my course</button>`}
+    </div>
+    <div class="card">
+      <h3>Daily plan to ${need}</h3>
+      <p>• ${perDay} questions daily (Today's 20${perDay > 20 ? " + 20 extra weak-topic" : ""})<br>
+      • Clear Mistake Notebook every 2 days<br>
+      • One Mini Mock every week, review every wrong answer<br>
+      • Wounds to Wings quiz twice a week — na free marks for English</p>
+      <button class="btn btn-amber" data-action="today20">Start Today's 20</button>
+    </div>
+    <div class="card">
+      <h3>🏆 Month-end challenge</h3>
+      <p>This month: <strong>${d.month.answered} questions</strong> · ${d.month.correct} correct · ${d.month.days} active days · 🔥 ${S.streak.count}-day streak.</p>
+      <p class="small muted">Top students for month-end reward: keep streak alive, answer daily, then share your month score to enter. Reward rules go announce by CramPadi team.</p>
+      <button class="btn btn-soft" data-action="share-month">Share my month score</button>
+    </div>
+    <div class="card">
+      <h3>Ask AI Coach (online)</h3>
+      <p class="small muted">Online AI go read your summary (no name, no personal info) and advise you. If network/AI busy, the Coach analysis above still stand — na the same numbers.</p>
+      <button class="btn btn-primary" data-action="ask-coach">🤖 Ask AI Coach</button>
+      <div class="explain-box ai" data-box="coach" hidden></div>
+    </div>`;
+}
+async function askCoach(box, btn) {
+  box.hidden = false;
+  const d = coachData();
+  const summary = `Target ${S.profile.target}/400, course ${S.profile.course || "not set"}, subjects ${S.profile.subjects.join(", ")}, projected score ${d.projected ?? "unknown"}, practice accuracy ${d.answered ? Math.round((d.correct / d.answered) * 100) : 0}% over ${d.answered} questions, best mock ${d.bestMock ?? "none"}, streak ${S.streak.count} days, ${d.days} days to exam. Per subject: ${d.per.map((p) => p.sub + " " + (p.pct ?? "?") + "%").join(", ")}.`;
+  if (!navigator.onLine) { box.textContent = "🤖 You dey offline. Coach analysis above na your answer — e dey work without data."; return; }
+  btn.disabled = true; box.textContent = "🤖 AI Coach dey think…";
+  const prompt = "You are CramPadi AI Coach for a Nigerian JAMB student. Be honest, kind, direct, small Pidgin flavour. Based on this summary, say: (1) will they meet their target/course at this rate, (2) exact daily plan, (3) backup course advice if gap is big so they don't waste money. Under 200 words, plain text. Summary: " + summary;
+  const attempts = [
+    async () => { const raw = await aiFetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "Meta-Llama-3_3-70B-Instruct", max_tokens: 500, messages: [{ role: "user", content: prompt }] }) }, 25000); return (JSON.parse(raw).choices[0].message.content || "").trim(); },
+    async () => { const raw = await aiFetch("https://text.pollinations.ai/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: prompt }] }) }, 25000); try { return (JSON.parse(raw).choices[0].message.content || "").trim(); } catch (e) { return raw.trim(); } }
+  ];
+  let text = "";
+  for (const a of attempts) { try { text = await a(); if (text && !/free limit|rate limit|api key/i.test(text)) break; text = ""; } catch (e) { text = ""; } }
+  btn.disabled = false;
+  box.textContent = text ? "🤖 AI Coach:\n\n" + text.replace(/\*\*/g, "") :
+    "🤖 Online AI busy right now (free AI dey rate-limit). No wahala — the Coach verdict above use your real numbers and e stand. Try Ask AI again later.";
+}
+
 /* ---------- Mistake Notebook ---------- */
 function screenMistakes() {
   setActiveNav("mistakes");
@@ -1112,7 +1221,7 @@ function render(screen) {
   currentScreen = screen;
   if (!S.profile.onboarded && screen !== "onboarding") screen = "onboarding";
   ({ onboarding: screenOnboarding, home: screenHome, practice: screenPractice,
-     mistakes: screenMistakes, mock: screenMockIntro, past: screenPast, novel: screenNovel, progress: screenProgress,
+     mistakes: screenMistakes, mock: screenMockIntro, past: screenPast, novel: screenNovel, coach: screenCoach, progress: screenProgress,
      settings: screenSettings, quiz: screenQuiz }[screen] || screenHome)();
   updateChrome();
 }
@@ -1121,6 +1230,8 @@ document.addEventListener("click", (e) => {
   if (!el) return;
   const a = el.dataset.action;
   if (a === "nav") render(el.dataset.screen);
+  else if (a === "ask-coach") { const box = document.querySelector('[data-box="coach"]'); if (box) askCoach(box, el); }
+  else if (a === "share-month") { const d = coachData(); shareScore(`🏆 My CramPadi month: ${d.month.answered} questions, ${d.month.correct} correct, ${d.month.days} active days, ${S.streak.count}-day streak 🔥 Target ${S.profile.target}${S.profile.course ? " for " + S.profile.course : ""}. Join free: ` + location.origin + location.pathname); }
   else if (a === "novel-quiz") {
     const pool = shuffle(QUESTIONS.filter((q) => q.topic.startsWith("Wounds to Wings")));
     startSession("practice", "Wounds to Wings quiz", pool.slice(0, Number(el.dataset.count) || 20));
