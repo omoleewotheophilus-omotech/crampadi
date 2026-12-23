@@ -1239,7 +1239,7 @@ function screenSettings() {
  <div class="field">
  <label for="setExamDate">JAMB exam date (countdown target)</label>
  <input type="date" id="setExamDate" value="${esc(S.profile.examDate)}">
- <p class="small muted">Default na when the UTME window opens. Change am to your own exam-slip date when you get am.</p>
+ <p class="small muted">Default is when the UTME window opens. Change it to your own exam-slip date when you get it.</p>
  </div>
  <button class="btn btn-primary" data-action="save-settings">Save settings</button>
  </div>
@@ -1250,6 +1250,17 @@ function screenSettings() {
  <p>Installed as app: <strong>${isStandalone() ? "Yes " : "Not yet"}</strong></p>
  <p class="small muted">Progress, streak and Mistake Notebook are saved on this phone only. No account, no server.</p>
  ${installButtonHtml()}
+ </div>
+ <div class="card">
+ <h3>Import your own questions</h3>
+ <p class="muted">Load a JSON file of questions you wrote or have permission to use.
+ They are stored on this phone only and join practice immediately.</p>
+ <p class="small muted">Format: a JSON list. Each item needs subject, topic, question,
+ options A-D, correctAnswer and explanation. Exam (JAMB/WAEC/BOTH) is optional.</p>
+ <p>Imported questions: <strong id="importCount">${(JSON.parse(localStorage.getItem("crampadi_imported") || "[]")).length}</strong></p>
+ <input type="file" id="importFile" accept=".json,application/json" hidden>
+ <button class="btn btn-soft" data-action="import-pick">Choose question file (JSON)</button>
+ <button class="btn btn-ghost" data-action="import-clear">Remove imported questions</button>
  </div>
  <div class="card">
  <h3>Start afresh</h3>
@@ -1266,6 +1277,31 @@ function updateSetHint() {
  left > 0 ? `Pick ${left} more subject${left > 1 ? "s" : ""}.` : "Too many — remove one.";
  const saveBtn = $('[data-action="save-settings"]');
  if (saveBtn) saveBtn.disabled = setSubjects.length !== 3;
+}
+
+function importQuestions(file) {
+ if (!file) return;
+ file.text().then((text) => {
+   let list; try { list = JSON.parse(text); } catch (e) { toast("That file is not valid JSON."); return; }
+   if (!Array.isArray(list)) { toast("File must contain a JSON list of questions."); return; }
+   const ok = [];
+   list.forEach((q, i) => {
+     if (!q || !q.subject || !q.question || !q.options || !q.correctAnswer) return;
+     const opts = Array.isArray(q.options) ? { A: q.options[0], B: q.options[1], C: q.options[2], D: q.options[3] } : q.options;
+     if (!opts.A || !opts.B || !opts.C || !opts.D) return;
+     ok.push({ id: "imp-" + Date.now() + "-" + i, exam: ["JAMB","WAEC","BOTH"].includes(q.exam) ? q.exam : "BOTH",
+       subject: String(q.subject), topic: String(q.topic || "Imported"), difficulty: q.difficulty || "medium",
+       question: String(q.question), options: opts, correctAnswer: String(q.correctAnswer).toUpperCase(),
+       explanation: String(q.explanation || ""), pidginExplanation: "", deepExplanation: String(q.deepExplanation || q.explanation || "") });
+   });
+   if (!ok.length) { toast("No valid questions found in that file."); return; }
+   const prev = JSON.parse(localStorage.getItem("crampadi_imported") || "[]");
+   try { localStorage.setItem("crampadi_imported", JSON.stringify(prev.concat(ok))); }
+   catch (e) { toast("Phone storage is full — import a smaller file."); return; }
+   QUESTIONS = QUESTIONS.concat(ok);
+   toast("Imported " + ok.length + " questions. They are now in Practice.");
+   render("settings");
+ }).catch(() => toast("Could not read that file."));
 }
 
 /* ---------- router + actions ---------- */
@@ -1424,6 +1460,12 @@ document.addEventListener("click", (e) => {
  if (d) S.profile.examDate = d;
  save(); render("home"); toast("Settings saved ");
  }
+ else if (a === "import-pick") { const f = $("#importFile"); if (f) { f.onchange = () => importQuestions(f.files[0]); f.click(); } }
+ else if (a === "import-clear") {
+   localStorage.removeItem("crampadi_imported");
+   QUESTIONS = QUESTIONS.filter((q) => !String(q.id).startsWith("imp-"));
+   toast("Imported questions removed."); render("settings");
+ }
  else if (a === "reset-progress") {
  showModal(`<h2>Reset everything?</h2>
  <p>Streak, XP, Mistake Notebook and all progress on this phone will be cleared. It cannot be undone.</p>
@@ -1465,7 +1507,8 @@ async function boot() {
  }));
  QUESTIONS = parts.flat();
  try { const nr = await fetch("data/novel-questions.json"); if (nr.ok) QUESTIONS = QUESTIONS.concat(await nr.json()); } catch (e) {}
- for (const rn of [1, 2]) { try { const rr = await fetch("data/repeated-" + rn + ".json"); if (rr.ok) QUESTIONS = QUESTIONS.concat(await rr.json()); } catch (e) {} }
+ try { QUESTIONS = QUESTIONS.concat(JSON.parse(localStorage.getItem("crampadi_imported") || "[]")); } catch (e) {}
+    for (const rn of [1, 2]) { try { const rr = await fetch("data/repeated-" + rn + ".json"); if (rr.ok) QUESTIONS = QUESTIONS.concat(await rr.json()); } catch (e) {} }
  } catch (e) {
  app().innerHTML = `<div class="card center">
  <p style="font-size:2.2rem;margin:0"></p>
