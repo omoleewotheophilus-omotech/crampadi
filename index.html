@@ -16,30 +16,30 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="offlineBar" class="offline-bar" hidden>📴 You're offline — keep practising. Everything still works.</div>
+<div id="offlineBar" class="offline-bar" hidden>You are offline — keep practising. Everything still works.</div>
 <header class="app-header">
-  <button class="brand" id="brandBtn" aria-label="CramPadi home">
-    <span class="brand-badge" aria-hidden="true">C</span>
-    <span class="brand-text">Cram<strong>Padi</strong></span>
-  </button>
-  <div class="header-actions">
-    <span id="headerStreak" class="streak-pill" title="Daily streak">🔥 0</span>
-    <button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙️</button>
-  </div>
+ <button class="brand" id="brandBtn" aria-label="CramPadi home">
+ <span class="brand-badge" aria-hidden="true">C</span>
+ <span class="brand-text">Cram<strong>Padi</strong></span>
+ </button>
+ <div class="header-actions">
+ <span id="headerStreak" class="streak-pill" title="Daily streak">Streak 0</span>
+ <button id="settingsBtn" class="icon-btn" aria-label="Settings">Settings</button>
+ </div>
 </header>
 <main id="app" class="app-main" aria-live="polite">
-  <div class="loading"><div class="spinner" aria-hidden="true"></div><p>Loading your questions…</p></div>
+ <div class="loading"><div class="spinner" aria-hidden="true"></div><p>Loading your questions…</p></div>
 </main>
 <footer class="app-footer">
-  <p>CramPadi is an independent study tool. Not affiliated with JAMB or WAEC.</p>
-  <p class="footer-sub">Original practice questions in JAMB style — not official past questions.</p>
+ <p>CramPadi is an independent study tool. Not affiliated with JAMB or WAEC.</p>
+ <p class="footer-sub">Original practice questions in JAMB style — not official past questions.</p>
 </footer>
 <nav class="bottom-nav" id="bottomNav" aria-label="Main">
-  <button data-nav="home"><span aria-hidden="true">🏠</span>Home</button>
-  <button data-nav="practice"><span aria-hidden="true">📚</span>Practice</button>
-  <button data-nav="mistakes"><span aria-hidden="true">📓</span>Mistakes<span id="mistakeBadge" class="nav-badge" hidden>0</span></button>
-  <button data-nav="mock"><span aria-hidden="true">⏱️</span>Mock</button>
-  <button data-nav="progress"><span aria-hidden="true">📈</span>Progress</button>
+  <button data-nav="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+  <button data-nav="practice"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 012-2h13"/></svg>Practice</button>
+  <button data-nav="mistakes"><svg viewBox="0 0 24 24"><path d="M6 3h13v18H6z"/><path d="M9 8h7M9 12h7"/></svg>Mistakes<span id="mistakeBadge" class="nav-badge" hidden>0</span></button>
+  <button data-nav="mock"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Mock</button>
+  <button data-nav="progress"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Progress</button>
 </nav>
 <div id="toast" class="toast" hidden></div>
 <script src="app.js" defer></script>
