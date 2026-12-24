@@ -1509,11 +1509,12 @@ async function boot() {
  try { const nr = await fetch("data/novel-questions.json"); if (nr.ok) QUESTIONS = QUESTIONS.concat(await nr.json()); } catch (e) {}
  try { QUESTIONS = QUESTIONS.concat(JSON.parse(localStorage.getItem("crampadi_imported") || "[]")); } catch (e) {}
     for (const rn of [1, 2]) { try { const rr = await fetch("data/repeated-" + rn + ".json"); if (rr.ok) QUESTIONS = QUESTIONS.concat(await rr.json()); } catch (e) {} }
+    for (let en = 1; en <= 10; en++) { try { const er = await fetch("data/extra-" + en + ".json"); if (er.ok) QUESTIONS = QUESTIONS.concat(await er.json()); } catch (e) {} }
  } catch (e) {
  app().innerHTML = `<div class="card center">
  <p style="font-size:2.2rem;margin:0"></p>
- <h2>Questions never download yet</h2>
- <p class="muted">CramPadi needs small data the first time to download your questions.
+ <h2>Questions have not downloaded yet</h2>
+ <p class="muted">CramPadi needs a little data the first time to download your questions.
  After that, everything works offline — no data, no problem.</p>
  <button class="btn btn-primary" onclick="location.reload()">Try again</button></div>`;
  return;
